@@ -2850,4 +2850,10 @@ mod mutation_tests {
         let groups: Vec<_> = root.iter().filter(|n| n.kind == SpecKind::Group).map(|n| n.name.clone()).collect();
         assert_eq!(groups, vec!["tests"]);
     }
+
+    #[test]
+    fn an_exunit_string_name_keeps_quotes_against_the_delimiters() {
+        let source = "defmodule UserTest do\n  test \"'quoted'\" do\n    assert true\n  end\nend\n";
+        assert_eq!(parse_as("exunit", "test/user_test.exs", source)[0].name, "'quoted'");
+    }
 }
