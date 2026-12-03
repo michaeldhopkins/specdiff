@@ -6,7 +6,6 @@ rust-version = "1.91"
 license = "MIT OR Apache-2.0"
 description = "Show test outline changes on a branch"
 repository = "https://github.com/michaeldhopkins/specdiff"
-homepage = "https://github.com/michaeldhopkins/specdiff"
 categories = ["command-line-utilities", "development-tools::testing"]
 keywords = ["test", "diff", "tree-sitter", "tui"]
 include = ["src/**", "frameworks/**", "examples/**", "build.rs", "LICENSE*", "README.md", "Cargo.lock"]
