@@ -1,5 +1,6 @@
 # cargo-mutants configuration. Method: the `rust-mutation-testing` skill; this crate's
 # numbers and decisions are in AGENTS.md, "Mutation testing".
+# local-mutants: audited 2026-11-24 (D6176)
 
 # The `jj` backend's tests are `#[ignore]`d because they need the jj CLI. Without them every
 # mutant in src/vcs/jj.rs would come back MISSED, so mutation runs include them and need jj
