@@ -1,6 +1,5 @@
 # cargo-mutants configuration. Method: the `rust-mutation-testing` skill; this crate's
 # numbers and decisions are in AGENTS.md, "Mutation testing".
-# local-mutants: audited 2026-11-24 (D6176)
 
 # The `jj` backend's tests are `#[ignore]`d because they need the jj CLI. Without them every
 # mutant in src/vcs/jj.rs would come back MISSED, so mutation runs include them and need jj
@@ -27,7 +26,7 @@ exclude_re = [
     # Equivalent. The empty-string guard is a shortcut: with `&&`, one empty side splits
     # into no words, so `common` is 0 and the function still returns 0.0 (and two
     # whitespace-only names split to nothing on both sides and also give 0.0).
-    'replace \|\| with && in name_similarity$',
+    '^src/diff/mod\.rs:\d+:\d+: replace \|\| with && in name_similarity$',
     # Equivalent while `Stats::from_file_diffs` never counts `modified` (it is always 0,
     # see TODO.md): `modified < 0` and `modified > 0` are both false for it. Anchored by
     # line like the truncate exclusion, because the same mutant on the other counts is real.
@@ -47,7 +46,7 @@ exclude_re = [
     '^src/pipeline\.rs:303:54: replace && with \|\| in build_shared_registry$',
     # Equivalent. `paths.len() < 4` only picks serial reads or rayon; both read each path
     # the same way and map any failure to None, so the result is identical either side.
-    'replace < with (==|>|<=) in <impl Vcs for JjVcs>::files_at_revision$',
+    '^src/vcs/jj\.rs:\d+:\d+: replace < with (==|>|<=) in <impl Vcs for JjVcs>::files_at_revision$',
     # Equivalent. Every head entry already in `results` when an addition is placed has an
     # index below the addition (they are processed in head order and `hi` is unmatched), so
     # `i < hi` and `i <= hi` select the same entries.
