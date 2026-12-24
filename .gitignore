@@ -1,4 +1,6 @@
 /target
+# The differential tests build their fixture crate in place.
+/tests/fixtures/**/target/
 
 # Playwright MCP session artifacts: page snapshots, console logs, screenshots.
 .playwright-mcp/

@@ -4,6 +4,12 @@ All notable changes to specdiff are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.10] - 2026-12-24
+
+### Fixes
+
+- Update `git2` to `0.22` (fixes `RUSTSEC-2026-0706`, unsound `DiffBinaryFile::data()`; specdiff does not call it).
+
 ## [0.21.9] - 2026-12-15
 
 ### Fixes
