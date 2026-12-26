@@ -48,7 +48,7 @@ pub(crate) fn changed_paths_to_workdir(repo_path: &Path, base_sha: &str) -> Resu
         .with_context(|| format!("'{base_sha}' does not point to a tree"))?;
 
     let mut opts = git2::DiffOptions::new();
-    opts.include_untracked(true).recurse_untracked_dirs(true);
+    opts.include_untracked(true).recurse_untracked_dirs(true).update_index(false);
     let diff = repo.diff_tree_to_workdir(Some(&base_tree), Some(&mut opts))?;
 
     let mut files = Vec::new();
@@ -282,6 +282,62 @@ mod tests {
         // HEAD against the workdir yields nothing.
         let changed = changed_paths_to_workdir(dir.path(), "HEAD").expect("changed_paths_to_workdir");
         assert!(changed.is_empty(), "clean worktree must report no changes; got {changed:?}");
+    }
+
+    #[test]
+    fn changed_paths_to_workdir_leaves_stale_git_index_untouched() {
+        let (dir, _) = create_test_repo();
+        let path = dir.path();
+        let rel = Path::new("spec/models/user_spec.rb");
+        let file_path = path.join(rel);
+        let staged_secs = 1_000_000_000;
+        let current_secs = 1_100_000_000;
+        let set_mtime = |secs: u64| {
+            let mtime = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+            std::fs::File::options()
+                .write(true)
+                .open(&file_path)
+                .expect("open tracked file")
+                .set_modified(mtime)
+                .expect("set mtime");
+        };
+
+        set_mtime(staged_secs as u64);
+        let repo = git2::Repository::open(path).expect("open repo");
+        let mut index = repo.index().expect("open index");
+        index.add_path(rel).expect("add tracked file");
+        index.write().expect("write index");
+        set_mtime(current_secs as u64);
+
+        let index_path = repo.path().join("index");
+        let before_bytes = std::fs::read(&index_path).expect("read index before");
+        let before_entry = git2::Index::open(&index_path)
+            .expect("reopen index before")
+            .get_path(rel, 0)
+            .expect("entry before");
+        assert_eq!(before_entry.mtime.seconds(), staged_secs);
+
+        let changed = changed_paths_to_workdir(path, "HEAD").expect("changed_paths_to_workdir");
+        assert!(changed.is_empty(), "unchanged content must report no diff; got {changed:?}");
+
+        let after_bytes = std::fs::read(&index_path).expect("read index after");
+        assert_eq!(after_bytes, before_bytes, "changed_paths_to_workdir must not rewrite .git/index");
+        let after_entry = git2::Index::open(&index_path)
+            .expect("reopen index after")
+            .get_path(rel, 0)
+            .expect("entry after");
+        assert_eq!(after_entry.mtime.seconds(), staged_secs);
+
+        let _ = repo.diff_index_to_workdir(None, None).expect("default index-to-workdir diff");
+        let refreshed_entry = git2::Index::open(&index_path)
+            .expect("reopen index after default diff")
+            .get_path(rel, 0)
+            .expect("entry after default diff");
+        assert_eq!(
+            refreshed_entry.mtime.seconds(),
+            current_secs,
+            "fixture must trigger git2 0.22 best-effort index refresh on default workdir diffs"
+        );
     }
 
     #[test]
