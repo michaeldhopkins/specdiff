@@ -8,12 +8,12 @@ Show how the test outline of a project has changed on a branch. If you're good a
 
 ## Features
 
-- RSpec, Minitest, pytest, Jest/Vitest/Mocha, Go testing, Rust #[test], ExUnit. Let me know if you'd like another language/framework supported.
+- RSpec, Minitest, pytest, Jest/Vitest/Mocha, Go testing, Rust #[test], ExUnit, JUnit, PHPUnit/Pest, Swift (XCTest and Swift Testing), and Shell (Bats, shUnit2/plain scripts, ShellSpec). Let me know if you'd like another language/framework supported.
 - Git and Jujutsu support with automatic backend detection
 - Tree-sitter parsing for syntax-aware test discovery
 - Shared example resolution (RSpec shared_examples, pytest conftest)
 - Rename detection with similarity scoring
-- Parameterized test awareness (rstest, pytest.mark.parametrize, Jest .each)
+- Parameterized test awareness (rstest, pytest.mark.parametrize, Jest .each, Swift Testing arguments)
 - Output formats: colored tree (default), JSON, compact
 - TUI mode (default), --print
 
@@ -102,6 +102,13 @@ Legend: `+` added, `-` removed, `->` renamed, `~` modified (children changed)
 | rstest | Rust | `#[rstest]` parameterized tests |
 | proptest | Rust | `proptest!` macro |
 | ExUnit | Elixir | DSL (`describe`/`test`) |
+| JUnit | Java | `@Test` and `@Nested` annotations + `*Test` classes |
+| PHPUnit | PHP | `*Test` classes + `test*` methods |
+| Pest | PHP | DSL (`describe`/`it`/`test`) + `->with(...)` datasets |
+| Swift | Swift | `XCTestCase` subclasses (`func test*()` + extensions) and Swift Testing `@Suite`/`@Test` |
+| Bats | Shell | `@test` blocks and `bats_test_function` |
+| Shell (shUnit2 / plain) | Shell | `test_*` and `test[A-Z]*` functions (including shebang scripts under `test/` and `tests/`) |
+| ShellSpec | Shell | `Describe`/`Context`/`It`/`Example`/`Specify`/`End` blocks |
 
 Framework knowledge is defined in TOML data files under `frameworks/`. Adding a new framework requires only a new TOML file in most cases.
 

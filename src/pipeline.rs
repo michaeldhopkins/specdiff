@@ -241,7 +241,6 @@ pub fn changed_files_need_shared_scan(all_paths: &[String], source: &dyn FileSou
         "shared_examples",
         "shared_context",
     ];
-    let inheritance_keywords: &[&str] = &["extends", "include ", "extend ", "(Base", "(Test"];
 
     for rel_path in all_paths {
         let frameworks = parse::registry::frameworks_for_file(Path::new(rel_path));
@@ -263,7 +262,7 @@ pub fn changed_files_need_shared_scan(all_paths: &[String], source: &dyn FileSou
                 if has_shared && shared_keywords.iter().any(|kw| content.contains(kw)) {
                     return true;
                 }
-                if has_inheritance && inheritance_keywords.iter().any(|kw| content.contains(kw)) {
+                if has_inheritance && has_inheritance_keyword(fw, &content) {
                     return true;
                 }
             }
@@ -348,6 +347,14 @@ pub fn build_shared_registry(
     }
 
     registry
+}
+
+fn has_inheritance_keyword(fw: &parse::registry::FrameworkDef, content: &str) -> bool {
+    if let Some(handler) = fw.handler.as_deref() {
+        return parse::handlers::has_inheritance_keyword(handler, content);
+    }
+    let inheritance_keywords: &[&str] = &["extends", "include ", "extend ", "(Base", "(Test"];
+    inheritance_keywords.iter().any(|kw| content.contains(kw))
 }
 
 fn collect_test_files(dir: &Path) -> Result<Vec<String>> {
@@ -747,6 +754,18 @@ mod tests {
         let paths = source.paths();
         assert!(changed_files_need_shared_scan(&paths, &source, &cli_for(Some("pytest"))));
         assert!(!changed_files_need_shared_scan(&paths, &source, &cli_for(Some("rspec"))));
+    }
+
+    #[test]
+    fn swift_shared_scan_uses_swift_keywords_not_generic_ones() {
+        let inheriting = MapSource::head_only(&[("Tests/AppTests/A.swift", "class A: BaseTests {}\n")]);
+        assert!(changed_files_need_shared_scan(&inheriting.paths(), &inheriting, &default_cli()));
+
+        let extending = MapSource::head_only(&[("Tests/AppTests/B.swift", "extension A { func testOne() {} }\n")]);
+        assert!(changed_files_need_shared_scan(&extending.paths(), &extending, &default_cli()));
+
+        let generic_only = MapSource::head_only(&[("Tests/AppTests/C.swift", "struct C { @Test func checks() { let note = \"extends Base\"; } }\n")]);
+        assert!(!changed_files_need_shared_scan(&generic_only.paths(), &generic_only, &default_cli()));
     }
 
     #[test]

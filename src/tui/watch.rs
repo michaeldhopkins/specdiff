@@ -25,6 +25,10 @@ pub fn is_relevant_batch(events: &[DebouncedEvent]) -> bool {
     events.iter().any(|e| e.kind == DebouncedEventKind::Any && is_relevant_path(&e.path))
 }
 
+const WATCHED_EXTENSIONS: &[&str] = &[
+    "rb", "rs", "py", "js", "jsx", "ts", "tsx", "go", "exs", "java", "php", "swift", "sh", "bash", "dash", "ksh", "zsh", "bats",
+];
+
 pub fn is_relevant_path(path: &Path) -> bool {
     let s = path.to_string_lossy();
     if s.contains(".git/refs") || s.contains(".jj/repo") {
@@ -32,7 +36,7 @@ pub fn is_relevant_path(path: &Path) -> bool {
     }
     path.extension()
         .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| matches!(ext, "rb" | "rs" | "py" | "js" | "jsx" | "ts" | "tsx" | "go" | "exs" | "java" | "php"))
+        .is_some_and(|ext| WATCHED_EXTENSIONS.contains(&ext))
 }
 
 #[cfg(test)]
@@ -75,6 +79,10 @@ mod tests {
         assert!(is_relevant_path(Path::new("test/user_test.exs")));
         assert!(is_relevant_path(Path::new("tests/UserTest.java")));
         assert!(is_relevant_path(Path::new("tests/UserTest.php")));
+        assert!(is_relevant_path(Path::new("Tests/AppTests/AuthTests.swift")));
+        assert!(is_relevant_path(Path::new("tests/cli.bats")));
+        assert!(is_relevant_path(Path::new("tests/parser_test.sh")));
+        assert!(is_relevant_path(Path::new("tests/parser_test.bash")));
     }
 
     #[test]
@@ -159,7 +167,9 @@ mod tests {
             (ext, watched) in proptest::sample::select(vec![
                 ("rb", true), ("rs", true), ("py", true), ("js", true), ("jsx", true),
                 ("ts", true), ("tsx", true), ("go", true), ("exs", true), ("java", true),
-                ("php", true), ("md", false), ("txt", false), ("toml", false), ("css", false),
+                ("php", true), ("swift", true), ("sh", true), ("bash", true), ("dash", true),
+                ("ksh", true), ("zsh", true), ("bats", true),
+                ("md", false), ("txt", false), ("toml", false), ("css", false),
                 ("lock", false), ("html", false), ("json", false), ("yaml", false), ("log", false),
             ]),
         ) {

@@ -15,7 +15,10 @@ pub fn parse_file_with_shared(source: &str, path: &str, framework: &FrameworkDef
     let tree = parser.parse(source, None)?;
     let root = tree.root_node();
 
-    let children = parse_children_with_shared(root, source, framework, shared);
+    let children = match framework.handler.as_deref() {
+        Some(handler) => crate::parse::handlers::parse(handler, root, source, path, framework, shared),
+        None => parse_children_with_shared(root, source, framework, shared),
+    };
 
     if children.is_empty() {
         return None;
@@ -29,17 +32,7 @@ pub fn parse_file_with_shared(source: &str, path: &str, framework: &FrameworkDef
 }
 
 pub fn language_for_framework(framework: &FrameworkDef) -> Option<tree_sitter::Language> {
-    match framework.language.as_str() {
-        "ruby" => Some(tree_sitter_ruby::LANGUAGE.into()),
-        "rust" => Some(tree_sitter_rust::LANGUAGE.into()),
-        "python" => Some(tree_sitter_python::LANGUAGE.into()),
-        "javascript" => Some(tree_sitter_javascript::LANGUAGE.into()),
-        "go" => Some(tree_sitter_go::LANGUAGE.into()),
-        "elixir" => Some(tree_sitter_elixir::LANGUAGE.into()),
-        "java" => Some(tree_sitter_java::LANGUAGE.into()),
-        "php" => Some(tree_sitter_php::LANGUAGE_PHP.into()),
-        _ => None,
-    }
+    crate::parse::handlers::language(&framework.language)
 }
 
 pub fn parse_children(node: Node, source: &str, framework: &FrameworkDef) -> Vec<SpecNode> {

@@ -1,0 +1,17 @@
+[[framework]]
+name = "bats"
+language = "bash"
+tree_sitter_crate = "tree-sitter-bash"
+description = "Bats — Bash Automated Testing System"
+handler = "bats"
+
+[framework.files]
+extensions = [".bats"]
+include_globs = []
+require_ast_confirmation = false
+
+[framework.path_grouping]
+strip_prefixes = ["tests/", "test/"]
+strip_suffixes = []
+separator = "::"
+strip_extension = true

@@ -30,6 +30,14 @@ impl SharedExampleRegistry {
         self.types.get(name).map(|v| v.as_slice())
     }
 
+    pub fn has_type(&self, name: &str) -> bool {
+        self.types.contains_key(name)
+    }
+
+    pub fn type_refs(&self, name: &str) -> Option<&[String]> {
+        self.type_refs.get(name).map(|v| v.as_slice())
+    }
+
     pub fn resolve_type(&self, name: &str) -> Vec<SpecNode> {
         let mut visited = std::collections::HashSet::new();
         let mut specs = Vec::new();
@@ -75,6 +83,11 @@ pub fn scan_for_definitions(source: &str, framework: &FrameworkDef, registry: &m
         Some(t) => t,
         None => return,
     };
+
+    if let Some(handler) = framework.handler.as_deref() {
+        crate::parse::handlers::scan_types(handler, tree.root_node(), source, framework, registry);
+        return;
+    }
 
     if let Some(shared) = &framework.shared
         && !shared.definition.is_empty()

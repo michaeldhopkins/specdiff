@@ -118,6 +118,8 @@ pub struct FileDef {
     #[serde(default)]
     pub exclude_globs: Vec<String>,
     #[serde(default)]
+    pub extensionless_globs: Vec<String>,
+    #[serde(default)]
     pub require_ast_confirmation: bool,
 }
 
@@ -320,19 +322,25 @@ pub fn frameworks_for_file(path: &Path) -> Vec<&'static FrameworkDef> {
                 return false;
             };
 
-            let ext_matches = extension.as_ref().is_some_and(|ext| files.extensions.contains(ext));
-            if !ext_matches {
-                return false;
-            }
-
-            if files.include_globs.is_empty() {
-                return true;
-            }
-
-            let included = files
-                .include_globs
-                .iter()
-                .any(|g| glob::Pattern::new(g).is_ok_and(|pat| pat.matches(&path_str)));
+            let included = match &extension {
+                Some(ext) => {
+                    if !files.extensions.contains(ext) {
+                        return false;
+                    }
+                    files.include_globs.is_empty()
+                        || files
+                            .include_globs
+                            .iter()
+                            .any(|g| glob::Pattern::new(g).is_ok_and(|pat| pat.matches(&path_str)))
+                }
+                None => {
+                    !files.extensionless_globs.is_empty()
+                        && files
+                            .extensionless_globs
+                            .iter()
+                            .any(|g| glob::Pattern::new(g).is_ok_and(|pat| pat.matches(&path_str)))
+                }
+            };
             if !included {
                 return false;
             }

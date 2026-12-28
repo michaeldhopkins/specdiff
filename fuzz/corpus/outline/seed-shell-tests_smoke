@@ -1,0 +1,7 @@
+tests/smoke
+#!/usr/bin/env -S bash -e
+
+test_extensionless_smoke() {
+  local n=$(( 2 + 2 ))
+  [ "$n" -eq 4 ]
+}

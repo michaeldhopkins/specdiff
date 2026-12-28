@@ -4,7 +4,7 @@ suppressions = 7
 fuzz_check_uploaded_binaries = true
 
 [rust_pinned]
-"src/parse/engine.rs" = 1235
+"src/parse/engine.rs" = 1228
 
 [pinned_thresholds]
 "cognitive-complexity-threshold" = 30

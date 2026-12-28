@@ -1,0 +1,76 @@
+[[framework]]
+name = "shell"
+language = "bash"
+tree_sitter_crate = "tree-sitter-bash"
+description = "Shell — shUnit2 and plain shell test scripts"
+handler = "shell"
+
+[framework.files]
+extensions = [".sh", ".bash", ".dash", ".ksh", ".zsh"]
+include_globs = [
+    "*_test.sh",
+    "**/*_test.sh",
+    "*-test.sh",
+    "**/*-test.sh",
+    "test_*.sh",
+    "**/test_*.sh",
+    "*.test.sh",
+    "**/*.test.sh",
+    "*_test.bash",
+    "**/*_test.bash",
+    "*-test.bash",
+    "**/*-test.bash",
+    "test_*.bash",
+    "**/test_*.bash",
+    "*.test.bash",
+    "**/*.test.bash",
+    "test/*.sh",
+    "test/**/*.sh",
+    "tests/*.sh",
+    "tests/**/*.sh",
+    "**/test/*.sh",
+    "**/test/**/*.sh",
+    "**/tests/*.sh",
+    "**/tests/**/*.sh",
+    "test/*.bash",
+    "test/**/*.bash",
+    "tests/*.bash",
+    "tests/**/*.bash",
+    "**/test/*.bash",
+    "**/test/**/*.bash",
+    "**/tests/*.bash",
+    "**/tests/**/*.bash",
+    "test/*.dash",
+    "test/**/*.dash",
+    "tests/*.dash",
+    "tests/**/*.dash",
+    "test/*.ksh",
+    "test/**/*.ksh",
+    "tests/*.ksh",
+    "tests/**/*.ksh",
+    "test/*.zsh",
+    "test/**/*.zsh",
+    "tests/*.zsh",
+    "tests/**/*.zsh",
+]
+exclude_globs = [
+    "*_spec.sh",
+    "**/*_spec.sh",
+]
+extensionless_globs = [
+    "test/*",
+    "test/**/*",
+    "tests/*",
+    "tests/**/*",
+    "**/test/*",
+    "**/test/**/*",
+    "**/tests/*",
+    "**/tests/**/*",
+]
+require_ast_confirmation = false
+
+[framework.path_grouping]
+strip_prefixes = ["tests/", "test/"]
+strip_suffixes = ["_test", "-test", ".test"]
+separator = "::"
+strip_extension = true

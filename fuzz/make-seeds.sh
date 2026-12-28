@@ -52,7 +52,11 @@ mkdir -p fuzz/dict
 {
   grep -ho '"[^"\\]*"' frameworks/*.toml | grep -v ' ' | grep -v '\*' | sort -u
   printf '%s\n' '"\x00"' '"\x0a"' '"("' '")"' '"{"' '"}"' '"do"' '"end"' '"\x22"' '"'"'"'"' \
-    '"#["' '"@"' '"->"' '"=>"' '"<?php\x0a"' '"fn "' '"def "' '"class "' '"mod "' '"$"' '"#{"'
+    '"#["' '"@"' '"->"' '"=>"' '"<?php\x0a"' '"fn "' '"def "' '"class "' '"mod "' '"$"' '"#{"' \
+    '"@Test"' '"@Suite"' '"XCTestCase"' '"extension "' '"struct "' '"actor "' '"#if"' '"#endif"' \
+    '"arguments:"' '"@test"' '"bats_test_function"' '"Describe"' '"Context"' '"It"' '"Example"' \
+    '"Specify"' '"End"' '"Data"' '"Parameters"' '"Todo"' '"<<EOF"' '"#!/usr/bin/env bash"' \
+    '"#!/usr/bin/env bats"'
 } > fuzz/dict/outline.dict
 cp fuzz/dict/outline.dict fuzz/dict/outline_diff.dict
 

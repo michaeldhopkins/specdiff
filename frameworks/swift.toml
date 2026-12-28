@@ -1,0 +1,45 @@
+[[framework]]
+name = "swift"
+language = "swift"
+tree_sitter_crate = "tree-sitter-swift"
+description = "Swift — XCTest and Swift Testing"
+handler = "swift"
+
+[framework.files]
+extensions = [".swift"]
+include_globs = [
+    "Tests/**/*.swift",
+    "tests/**/*.swift",
+    "test/**/*.swift",
+    "**/*Tests/**/*.swift",
+    "**/*TestCase.swift",
+    "**/*Tests.swift",
+    "**/*Test.swift",
+    "*TestCase.swift",
+    "*Tests.swift",
+    "*Test.swift",
+]
+require_ast_confirmation = false
+
+[framework.path_grouping]
+strip_prefixes = ["Tests/", "tests/", "test/"]
+strip_suffixes = ["Tests", "TestCase", "Test"]
+separator = "::"
+strip_extension = true
+
+[framework.inheritance]
+enabled = true
+type_node_kinds = ["class_declaration"]
+inert_containers = []
+scan_globs = [
+    "Tests/**/*.swift",
+    "tests/**/*.swift",
+    "test/**/*.swift",
+    "**/*Tests/**/*.swift",
+    "**/*TestCase.swift",
+    "**/*Tests.swift",
+    "**/*Test.swift",
+    "*TestCase.swift",
+    "*Tests.swift",
+    "*Test.swift",
+]

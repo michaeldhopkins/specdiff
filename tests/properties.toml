@@ -45,6 +45,23 @@ owed = [
   "groups_and_specs_report_their_one_based_source_line",
   "every_rstest_case_counts_whether_or_not_it_is_described",
 ]
+"src/parse/handlers/mod.rs" = [
+  "unknown_language_name_never_returns_a_grammar",
+]
+"src/parse/handlers/shell.rs" = [
+  "extensionless_shell_scripts_require_a_recognized_shell_shebang",
+  "shell_test_functions_are_outlined_iff_named_test_underscore_or_test_capital",
+  "bats_at_test_preserves_the_exact_test_description",
+]
+"src/parse/handlers/swift.rs" = [
+  "display_name_always_wins_over_function_name_regardless_of_traits",
+  "xctest_methods_are_outlined_iff_they_start_with_test_and_take_no_parameters",
+  "an_xctest_method_with_test_attribute_is_never_listed_twice",
+]
+"src/parse/handlers/swift_syntax.rs" = [
+  "strip_backticks_unwraps_matching_outer_backticks_only",
+  "normalize_xctest_name_never_returns_empty_for_non_empty_input",
+]
 "src/parse/mod.rs" = []
 "src/parse/params.rs" = [
   "a_go_test_is_exactly_a_test_function_taking_a_testing_t",

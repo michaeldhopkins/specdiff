@@ -181,3 +181,86 @@ fn a_process_that_ignores_term_is_killed() {
     assert!(started.elapsed().as_secs() < 25, "TERM was never escalated to KILL");
     assert_eq!((r.code, r.status.as_deref()), (0, Some("budget")));
 }
+
+fn unescape_anchor_token(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut chars = raw.chars();
+    while let Some(ch) = chars.next() {
+        if ch == '\\'
+            && let Some(next) = chars.next()
+        {
+            out.push(next);
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+fn parse_line_anchored_exclusions(toml_text: &str) -> Vec<(String, usize, usize, String)> {
+    let mut anchors = Vec::new();
+    for line in toml_text.lines() {
+        let trimmed = line.trim();
+        let Some(rest) = trimmed.strip_prefix("'^") else {
+            continue;
+        };
+        let Some(pattern) = rest.strip_suffix("$',").or_else(|| rest.strip_suffix("$'")) else {
+            continue;
+        };
+        let mut parts = pattern.splitn(4, ':');
+        let (Some(path_re), Some(line_s), Some(col_s), Some(desc)) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
+            continue;
+        };
+        let Ok(line_no) = line_s.parse::<usize>() else {
+            continue;
+        };
+        let Some(after_replace) = desc.trim_start().strip_prefix("replace ") else {
+            continue;
+        };
+        let Some((token_re, _)) = after_replace.split_once(" with ") else {
+            continue;
+        };
+        let path = path_re.replace("\\.", ".");
+        let token = unescape_anchor_token(token_re);
+        let col_list = col_s.trim_matches(|c| c == '(' || c == ')');
+        for col_part in col_list.split('|') {
+            if let Ok(col_no) = col_part.parse::<usize>() {
+                anchors.push((path.clone(), line_no, col_no, token.clone()));
+            }
+        }
+    }
+    anchors
+}
+
+fn check_line_anchor(source: &str, line_no: usize, col_no: usize, token: &str) -> bool {
+    source
+        .lines()
+        .nth(line_no.saturating_sub(1))
+        .and_then(|line| line.get(col_no.saturating_sub(1)..))
+        .is_some_and(|tail| tail.starts_with(token))
+}
+
+#[test]
+fn mutants_toml_line_anchors_match_their_source_tokens() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let toml_text = std::fs::read_to_string(root.join(".cargo/mutants.toml")).expect("read .cargo/mutants.toml");
+    let anchors = parse_line_anchored_exclusions(&toml_text);
+    assert!(
+        anchors.iter().any(|(p, _, _, _)| p == "src/pipeline.rs"),
+        "expected anchored exclusions for src/pipeline.rs"
+    );
+    for (rel_path, line_no, col_no, token) in anchors {
+        let source = std::fs::read_to_string(root.join(&rel_path)).expect("read anchored source");
+        assert!(
+            check_line_anchor(&source, line_no, col_no, &token),
+            "anchor {rel_path}:{line_no}:{col_no} does not match token {token:?}"
+        );
+    }
+}
+
+#[test]
+fn mutants_anchor_checker_rejects_shifted_line() {
+    let sample = "fn f() {\n    let ok = a && b;\n}\n";
+    assert!(check_line_anchor(sample, 2, 16, "&&"));
+    assert!(!check_line_anchor(sample, 3, 16, "&&"));
+}

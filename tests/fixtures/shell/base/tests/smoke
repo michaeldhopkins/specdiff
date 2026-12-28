@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+test_exits_zero_on_help() {
+  true
+}

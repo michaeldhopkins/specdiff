@@ -4,6 +4,13 @@ All notable changes to specdiff are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-28
+
+### Features
+
+- Add Swift support (XCTest `XCTestCase` subclasses, extensions, and inheritance; Swift Testing `@Suite` and `@Test`, display names, parameterized `arguments:`, and mixed files).
+- Add shell support for Bats (`@test` and `bats_test_function`), ShellSpec (`Describe`/`Context`/`It`/`Example`/`Specify`/`End`), and shUnit2 or plain shell test scripts (`test_*` and `test[A-Z]*`, including extensionless shebang scripts under `test/` and `tests/`).
+
 ## [0.21.10] - 2026-12-24
 
 ### Fixes

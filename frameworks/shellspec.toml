@@ -1,0 +1,28 @@
+[[framework]]
+name = "shellspec"
+language = "bash"
+tree_sitter_crate = "tree-sitter-bash"
+description = "ShellSpec — BDD testing framework for POSIX shell"
+handler = "shellspec"
+
+[framework.files]
+extensions = [".sh"]
+include_globs = [
+    "*_spec.sh",
+    "**/*_spec.sh",
+    "spec/*.sh",
+    "spec/**/*.sh",
+    "**/spec/*.sh",
+    "**/spec/**/*.sh",
+]
+exclude_globs = [
+    "spec_helper.sh",
+    "**/spec_helper.sh",
+]
+require_ast_confirmation = false
+
+[framework.path_grouping]
+strip_prefixes = ["spec/", "tests/", "test/"]
+strip_suffixes = ["_spec"]
+separator = "::"
+strip_extension = true

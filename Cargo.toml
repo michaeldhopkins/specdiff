@@ -1,6 +1,6 @@
 [package]
 name = "specdiff"
-version = "0.21.10"
+version = "0.22.0"
 edition = "2024"
 rust-version = "1.91"
 license = "MIT OR Apache-2.0"
@@ -33,6 +33,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"
 tree-sitter = "0.25"
+tree-sitter-bash = "0.25"
 tree-sitter-elixir = "0.3"
 tree-sitter-go = "0.25"
 tree-sitter-javascript = "0.25"
@@ -41,6 +42,7 @@ tree-sitter-java = "0.23"
 tree-sitter-php = "0.24"
 tree-sitter-ruby = "0.23"
 tree-sitter-rust = "0.24"
+tree-sitter-swift = "0.7"
 vcs-runner = "0.19.1"
 
 [dev-dependencies]
