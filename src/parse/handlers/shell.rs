@@ -121,42 +121,28 @@ fn next_code_sibling_is_compound(node: Node) -> bool {
 }
 
 fn parse_bats_test_function(node: Node, source: &str) -> Option<SpecNode> {
-    let args: Vec<String> = command_arguments(node)
-        .into_iter()
-        .filter_map(|arg| extract_bash_arg_text(arg, source))
-        .collect();
+    let mut args = command_arguments(node).into_iter().filter_map(|arg| extract_bash_arg_text(arg, source));
     let mut description: Option<String> = None;
     let mut positional: Vec<String> = Vec::new();
     let mut after_double_dash = false;
-    let mut i = 0;
 
-    while i < args.len() {
-        let arg = &args[i];
+    while let Some(arg) = args.next() {
         if after_double_dash {
-            positional.push(arg.clone());
-            i += 1;
+            positional.push(arg);
             continue;
         }
         if arg == "--" {
             after_double_dash = true;
-            i += 1;
         } else if arg == "--description" {
-            if let Some(val) = args.get(i + 1) {
-                description = Some(val.clone());
-                i += 2;
-            } else {
-                i += 1;
+            if let Some(val) = args.next() {
+                description = Some(val);
             }
         } else if let Some(val) = arg.strip_prefix("--description=") {
             description = Some(val.to_string());
-            i += 1;
         } else if arg == "--tags" {
-            i += 2;
-        } else if arg.starts_with('-') {
-            i += 1;
-        } else {
-            positional.push(arg.clone());
-            i += 1;
+            args.next();
+        } else if !arg.starts_with('-') {
+            positional.push(arg);
         }
     }
 
@@ -625,6 +611,55 @@ bats_test_function --tags api check_endpoint /status
 "#;
         let root = parse("bats", "tests/api.bats", source);
         assert_eq!(names(&root), vec!["handles \"quoted\" values", "check_endpoint /status"]);
+    }
+
+    #[test]
+    fn bats_at_test_ignores_calls_without_body_and_reports_line_numbers() {
+        let source = r#"#!/usr/bin/env bats
+
+@test "stray label without block"
+echo "still plain shell"
+
+@test "checks exit status" {
+  true
+}
+
+@test "brace after comment"
+# explanation
+{
+  true
+}
+
+@test "trailing stray label"
+"#;
+        let root = parse("bats", "tests/exit_status.bats", source);
+        let reported: Vec<(&str, usize)> = root.iter().map(|n| (n.name.as_str(), n.line)).collect();
+        assert_eq!(reported, vec![("checks exit status", 6), ("brace after comment", 10)]);
+    }
+
+    #[test]
+    fn bats_test_function_handles_flags_trailing_options_and_line_numbers() {
+        let source = r#"#!/usr/bin/env bats
+
+bats_test_function --unknown -q check_flag_skip
+bats_test_function check_dangling_desc --description
+bats_test_function --description
+bats_test_function check_dangling_tags --tags
+bats_test_function --tags smoke check_tagged
+bats_test_function -- run_probe --verbose
+"#;
+        let root = parse("bats", "tests/flags.bats", source);
+        let reported: Vec<(&str, usize)> = root.iter().map(|n| (n.name.as_str(), n.line)).collect();
+        assert_eq!(
+            reported,
+            vec![
+                ("check_flag_skip", 3),
+                ("check_dangling_desc", 4),
+                ("check_dangling_tags", 6),
+                ("check_tagged", 7),
+                ("run_probe --verbose", 8),
+            ]
+        );
     }
 
     #[test]

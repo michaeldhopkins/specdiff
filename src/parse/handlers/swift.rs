@@ -811,6 +811,45 @@ extension Outer.Inner {
         assert_eq!(names(&root[0].children[0].children), vec!["innerDirect", "innerFromExtension"]);
     }
 
+    #[test]
+    fn xctest_ignores_unregistered_test_named_superclass_and_extension() {
+        let base_source = "class LedgerHarness: XCTestCase {\n    func testPostsEntry() {}\n}\n";
+        let test_source = r#"class GhostSubclass: UnseenTestCase {
+    func testShouldNotAppear() {}
+}
+
+extension PhantomTests {
+    func testExtensionShouldNotAppear() {}
+}
+
+class RealSubclass: LedgerHarness {
+    func testBalancesAccount() {}
+}
+"#;
+        let mut registry = SharedExampleRegistry::default();
+        scan_for_definitions(base_source, swift_fw(), &mut registry);
+        scan_for_definitions(test_source, swift_fw(), &mut registry);
+
+        let tree = parse_file_with_shared(test_source, "Tests/LedgerTests/GhostTests.swift", swift_fw(), Some(&registry)).expect("parsed");
+        assert_eq!(names(&tree.root), vec!["RealSubclass"]);
+        assert_eq!(tree.root[0].line, 9);
+        assert_eq!(names(&tree.root[0].children), vec!["PostsEntry", "BalancesAccount"]);
+    }
+
+    #[test]
+    fn xctest_cross_file_extension_on_non_tests_named_subclass_resolves_via_superclass() {
+        let base_source = "class LedgerHarness: XCTestCase {\n    func testPostsEntry() {}\n}\n";
+        let ext_source = "extension LedgerHarness {\n    func testReversesEntry() {}\n}\n";
+        let mut registry = SharedExampleRegistry::default();
+        scan_for_definitions(base_source, swift_fw(), &mut registry);
+
+        let tree = parse_file_with_shared(ext_source, "Tests/LedgerTests/LedgerHarness+Reversal.swift", swift_fw(), Some(&registry)).expect("parsed");
+        assert_eq!(names(&tree.root), vec!["LedgerHarness"]);
+        assert_eq!(tree.root[0].line, 1);
+        assert_eq!(names(&tree.root[0].children), vec!["ReversesEntry"]);
+        assert_eq!(tree.root[0].children[0].line, 2);
+    }
+
     proptest! {
         #[test]
         fn display_name_always_wins_over_function_name_regardless_of_traits(
