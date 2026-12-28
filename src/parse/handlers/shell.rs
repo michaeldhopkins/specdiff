@@ -397,6 +397,27 @@ mod tests {
     }
 
     #[test]
+    fn shell_function_tests_carry_the_line_they_start_on() {
+        let nodes = parse("shell", "parser_test.sh", "#!/bin/sh\n\n\ntest_reads_input() {\n  true\n}\n");
+        assert_eq!(names(&nodes), ["reads input"]);
+        assert_eq!(nodes[0].line, 4);
+    }
+
+    #[test]
+    fn shellspec_groups_and_specs_carry_the_line_they_start_on() {
+        let nodes = parse("shellspec", "spec/parser_spec.sh", "\n\nDescribe 'parser'\n  It 'reads'\n  End\nEnd\n");
+        assert_eq!(names(&nodes), ["parser"]);
+        assert_eq!(nodes[0].line, 3);
+        assert_eq!(nodes[0].children[0].line, 4);
+    }
+
+    #[test]
+    fn shellspec_calls_inside_a_helper_function_are_not_specs() {
+        let source = "helper() {\n  It 'made by a helper'\n  End\n}\n\nDescribe 'parser'\n  It 'reads'\n  End\nEnd\n";
+        assert_eq!(names(&parse("shellspec", "spec/parser_spec.sh", source)), ["parser"]);
+    }
+
+    #[test]
     fn shell_file_matching_covers_bats_shunit2_extensionless_and_shellspec() {
         assert!(frameworks_for_file(Path::new("tests/cli.bats")).iter().any(|f| f.name == "bats"));
         assert!(frameworks_for_file(Path::new("smoke.bats")).iter().any(|f| f.name == "bats"));
