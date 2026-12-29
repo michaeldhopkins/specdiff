@@ -1,5 +1,6 @@
 use crate::parse::SpecNode;
 use crate::parse::engine::node_text;
+use crate::parse::handlers::shell_helpers;
 use std::path::Path;
 use tree_sitter::Node;
 
@@ -32,7 +33,13 @@ pub fn parse_shell(root: Node, source: &str, path: &str) -> Vec<SpecNode> {
     }
     let mut results = Vec::new();
     collect_shell_functions(root, source, &mut results);
-    results
+    if !results.is_empty() {
+        return results;
+    }
+    if !parse_bats(root, source).is_empty() {
+        return Vec::new();
+    }
+    shell_helpers::parse_shell_helpers(root, source)
 }
 
 pub fn parse_shellspec(root: Node, source: &str) -> Vec<SpecNode> {
@@ -303,19 +310,19 @@ fn is_shellspec_opaque_opener(cmd: &str) -> bool {
     )
 }
 
-fn is_non_code_bash_node(kind: &str) -> bool {
+pub(crate) fn is_non_code_bash_node(kind: &str) -> bool {
     matches!(
         kind,
         "comment" | "string" | "raw_string" | "ansi_c_string" | "heredoc_body" | "command_substitution" | "process_substitution"
     )
 }
 
-fn command_name_text(node: Node, source: &str) -> Option<String> {
+pub(crate) fn command_name_text(node: Node, source: &str) -> Option<String> {
     let name_node = node.child_by_field_name("name")?;
     node_text(name_node, source)
 }
 
-fn command_arguments(node: Node) -> Vec<Node> {
+pub(crate) fn command_arguments(node: Node) -> Vec<Node> {
     let mut cursor = node.walk();
     node.children_by_field_name("argument", &mut cursor).collect()
 }
@@ -324,7 +331,7 @@ fn join_bash_args(args: &[Node], source: &str) -> String {
     args.iter().filter_map(|arg| extract_bash_arg_text(*arg, source)).collect::<Vec<_>>().join(" ")
 }
 
-fn extract_bash_arg_text(node: Node, source: &str) -> Option<String> {
+pub(crate) fn extract_bash_arg_text(node: Node, source: &str) -> Option<String> {
     match node.kind() {
         "raw_string" => {
             let text = node_text(node, source)?;
@@ -355,7 +362,7 @@ fn extract_bash_arg_text(node: Node, source: &str) -> Option<String> {
     }
 }
 
-fn unescape_bash_double_quoted(inner: &str) -> String {
+pub(crate) fn unescape_bash_double_quoted(inner: &str) -> String {
     let mut out = String::with_capacity(inner.len());
     let mut chars = inner.chars();
     while let Some(ch) = chars.next() {

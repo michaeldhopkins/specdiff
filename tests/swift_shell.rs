@@ -272,3 +272,67 @@ End
     assert!(out.contains("survives redirected data"), "redirected Data swallowed spec:\n{out}");
     assert!(!out.contains("fake in suite data"), "Data heredoc invented test:\n{out}");
 }
+
+#[test]
+fn shell_cli_diffs_helper_reporter_scripts() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let base = dir.path().join("base");
+    let head = dir.path().join("head");
+    std::fs::create_dir_all(base.join("tests")).expect("base tests");
+    std::fs::create_dir_all(head.join("tests")).expect("head tests");
+
+    std::fs::write(
+        base.join("tests/runner-test.sh"),
+        r#"#!/usr/bin/env bash
+ok() { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; failures=$((failures + 1)); }
+expect() { if [ "$2" = 0 ]; then ok "$1"; else bad "$1"; fi; }
+assert_eq() { local got="$1" want="$2" msg="$3"; if [ "$got" = "$want" ]; then ok "$msg"; else bad "$msg"; fi; }
+
+echo "== core"
+expect "missing file is refused" 0
+assert_eq 1 1 "keeps the input order"
+if true; then ok "logs the target path"; else bad "logs the target path"; fi
+"#,
+    )
+    .expect("write base");
+
+    std::fs::write(
+        head.join("tests/runner-test.sh"),
+        r#"#!/usr/bin/env bash
+ok() { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; failures=$((failures + 1)); }
+expect() { if [ "$2" = 0 ]; then ok "$1"; else bad "$1"; fi; }
+assert_eq() { local got="$1" want="$2" msg="$3"; if [ "$got" = "$want" ]; then ok "$msg"; else bad "$msg"; fi; }
+
+echo "== core"
+expect "a missing file is refused" 0
+assert_eq 1 1 "keeps the sorted order"
+bad "reports invalid header"
+"#,
+    )
+    .expect("write head");
+
+    std::fs::write(
+        head.join("tests/not-a-reporter-test.sh"),
+        r#"#!/usr/bin/env bash
+check() { echo "running $1"; }
+check "should stay hidden"
+"#,
+    )
+    .expect("write non-reporter");
+
+    let out = run_dir_diff(&base, &head);
+    assert!(out.contains("runner"), "expected runner file:\n{out}");
+    assert!(
+        out.contains("a missing file is refused (was missing file is refused)"),
+        "expected renamed spec:\n{out}"
+    );
+    assert!(
+        out.contains("keeps the sorted order (was keeps the input order)"),
+        "expected renamed assert_eq spec:\n{out}"
+    );
+    assert!(out.contains("-    logs the target path"), "expected removed paired spec:\n{out}");
+    assert!(out.contains("+    reports invalid header"), "expected added fail-only spec:\n{out}");
+    assert!(!out.contains("should stay hidden"), "non-reporter check should be ignored:\n{out}");
+}

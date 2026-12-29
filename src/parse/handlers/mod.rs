@@ -1,4 +1,7 @@
 pub mod shell;
+pub mod shell_analyze;
+pub mod shell_helpers;
+pub mod shell_print;
 pub mod swift;
 pub mod swift_syntax;
 

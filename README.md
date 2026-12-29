@@ -107,7 +107,7 @@ Legend: `+` added, `-` removed, `->` renamed, `~` modified (children changed)
 | Pest | PHP | DSL (`describe`/`it`/`test`) + `->with(...)` datasets |
 | Swift | Swift | `XCTestCase` subclasses (`func test*()` + extensions) and Swift Testing `@Suite`/`@Test` |
 | Bats | Shell | `@test` blocks and `bats_test_function` |
-| Shell (shUnit2 / plain) | Shell | `test_*` and `test[A-Z]*` functions (including shebang scripts under `test/` and `tests/`) |
+| Shell (shUnit2 / plain) | Shell | `test_*` and `test[A-Z]*` functions, or custom pass/fail reporter helpers (including shebang scripts under `test/` and `tests/`) |
 | ShellSpec | Shell | `Describe`/`Context`/`It`/`Example`/`Specify`/`End` blocks |
 
 Framework knowledge is defined in TOML data files under `frameworks/`. Adding a new framework requires only a new TOML file in most cases.

@@ -53,6 +53,16 @@ owed = [
   "shell_test_functions_are_outlined_iff_named_test_underscore_or_test_capital",
   "bats_at_test_preserves_the_exact_test_description",
 ]
+"src/parse/handlers/shell_analyze.rs" = [
+  "shift_offset_accumulates_additively_across_sequential_shifts",
+]
+"src/parse/handlers/shell_helpers.rs" = [
+  "arbitrary_shell_script_never_panics_and_specs_never_exceed_command_nodes",
+]
+"src/parse/handlers/shell_print.rs" = [
+  "result_word_matching_is_case_insensitive_and_ignores_leading_whitespace_and_ansi",
+  "unescape_escapes_never_panics_on_arbitrary_input",
+]
 "src/parse/handlers/swift.rs" = [
   "display_name_always_wins_over_function_name_regardless_of_traits",
   "xctest_methods_are_outlined_iff_they_start_with_test_and_take_no_parameters",

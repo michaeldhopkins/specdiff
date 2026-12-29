@@ -4,6 +4,12 @@ All notable changes to specdiff are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-28
+
+### Features
+
+- Read plain shell test scripts that name checks through custom pass/fail reporter functions (`echo`/`printf` with `ok`, `pass`, `fail`, or `not ok` and a positional argument, direct or via local variables, `shift`, and wrapper functions), keeping `test_*`, shUnit2, Bats, and ShellSpec outlines unchanged.
+
 ## [0.22.0] - 2026-12-28
 
 ### Features
