@@ -4,6 +4,12 @@ All notable changes to specdiff are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.1] - 2026-12-28
+
+### Fixes
+
+- Shell files with non-ASCII text could crash specdiff on Linux.
+
 ## [0.23.0] - 2026-12-28
 
 ### Features

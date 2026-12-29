@@ -1,6 +1,7 @@
 pub mod attributes;
 pub mod engine;
 pub mod handlers;
+pub mod masking;
 pub mod params;
 pub mod registry;
 pub mod shared;

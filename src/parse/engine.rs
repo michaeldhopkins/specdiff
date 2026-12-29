@@ -12,7 +12,7 @@ pub fn parse_file_with_shared(source: &str, path: &str, framework: &FrameworkDef
     let language = language_for_framework(framework)?;
     parser.set_language(&language).ok()?;
 
-    let tree = parser.parse(source, None)?;
+    let tree = crate::parse::masking::parse_source(&mut parser, &framework.language, source)?;
     let root = tree.root_node();
 
     let children = match framework.handler.as_deref() {

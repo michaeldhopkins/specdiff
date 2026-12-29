@@ -73,6 +73,7 @@ owed = [
   "normalize_xctest_name_never_returns_empty_for_non_empty_input",
 ]
 "src/parse/mod.rs" = []
+"src/parse/masking.rs" = ["a_masked_tree_spans_the_same_bytes_as_its_source"]
 "src/parse/params.rs" = [
   "a_go_test_is_exactly_a_test_function_taking_a_testing_t",
 ]

@@ -79,7 +79,7 @@ pub fn scan_for_definitions(source: &str, framework: &FrameworkDef, registry: &m
         return;
     }
 
-    let tree = match parser.parse(source, None) {
+    let tree = match crate::parse::masking::parse_source(&mut parser, &framework.language, source) {
         Some(t) => t,
         None => return,
     };

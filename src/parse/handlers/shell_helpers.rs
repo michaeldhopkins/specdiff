@@ -885,6 +885,13 @@ case_isolated "case arms keep outer label" fast
         );
     }
 
+    #[test]
+    fn wide_characters_after_a_brace_parse_and_names_keep_their_text() {
+        let source = "ok() { echo \"ok $1\"; }\necho {\u{1F600}..3}\necho {1..\u{10FFFF}}\nok \"caf\u{e9} \u{1F600} opens\"\nok \"after it\"\n";
+        let nodes = parse("shell", "tests/wide_test.sh", source);
+        assert_eq!(names(&nodes), vec!["caf\u{e9} \u{1F600} opens", "after it"]);
+    }
+
     proptest! {
         #[test]
         fn arbitrary_shell_script_never_panics_and_specs_never_exceed_command_nodes(
@@ -909,7 +916,7 @@ case_isolated "case arms keep outer label" fast
         ) {
             let mut parser = Parser::new();
             parser.set_language(&tree_sitter_bash::LANGUAGE.into()).expect("bash grammar");
-            if let Some(tree) = parser.parse(&script, None) {
+            if let Some(tree) = crate::parse::masking::parse_source(&mut parser, "bash", &script) {
                 let root = tree.root_node();
                 let specs = parse_shell_helpers(root, &script);
                 let commands = count_command_nodes(root);
